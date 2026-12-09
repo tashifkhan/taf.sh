@@ -289,6 +289,8 @@ export const pageFor = (item: Pick<ReelEntry, "id" | "group">) =>
 export const media = (id: string) => ({
 	file: (path: string) => `/media/${id}/${path}`,
 	shots: (n: number, ext = "jpg") => Array.from({ length: n }, (_, i) => `/media/${id}/shots/${i + 1}.${ext}`),
+	/** Designed store-style cards, made from the shots by video/_cards/render.mjs. */
+	cards: (n: number) => Array.from({ length: n }, (_, i) => `/media/${id}/cards/${String(i + 1).padStart(2, "0")}.webp`),
 	video: { src: `/media/${id}/demo.mp4`, poster: `/media/${id}/poster.jpg` },
 	cut: (name: string) => ({ src: `/media/${id}/cuts/${name}.mp4`, poster: `/media/${id}/cuts/${name}.jpg` }),
 });
@@ -305,7 +307,7 @@ const entries: ReelEntry[] = [
 		stack: ["Next.js", "FastAPI", "LangGraph", "Kafka"],
 		live: "https://talentsync.tashif.codes",
 		metric: "Free, unlimited",
-		shots: media("talentsync").shots(9),
+		shots: media("talentsync").cards(9),
 		video: media("talentsync").video,
 	},
 	{
@@ -318,7 +320,7 @@ const entries: ReelEntry[] = [
 		tags: ["product", "ai"],
 		stack: ["FastAPI", "Evals", "PostgreSQL"],
 		metric: "Beta",
-		shots: media("talentsync-hr").shots(10),
+		shots: media("talentsync-hr").cards(10),
 		video: media("talentsync-hr").video,
 	},
 	{
@@ -332,7 +334,7 @@ const entries: ReelEntry[] = [
 		stack: ["WhatsApp", "Kafka", "Schedulers"],
 		live: "https://rah.clinic",
 		metric: "In development",
-		shots: media("rah-clinic").shots(9),
+		shots: media("rah-clinic").cards(9),
 		video: {
 			...media("rah-clinic").video,
 			label: "Product film",
@@ -350,7 +352,7 @@ const entries: ReelEntry[] = [
 		stack: ["React", "Django", "PostgreSQL", "Kafka"],
 		live: "https://app.systematicreasoning.com/",
 		metric: "Founding engineer",
-		shots: media("systematic-reasoning").shots(8),
+		shots: media("systematic-reasoning").cards(8),
 		video: media("systematic-reasoning").video,
 	},
 	{
@@ -418,7 +420,7 @@ const entries: ReelEntry[] = [
 		stack: ["React", "Next.js", "Pyodide", "Python", "MongoDB"],
 		live: "https://jiit-tools.tashif.codes",
 		metric: "18k+ on JPortal",
-		shots: media("jiit-tools").shots(15),
+		shots: media("jiit-tools").cards(12),
 		video: media("jiit-tools").video,
 		links: [
 			{ label: "JPortal", href: "https://jportal.tashif.codes" },
@@ -440,7 +442,7 @@ const entries: ReelEntry[] = [
 		stack: ["FastAPI", "Pydantic", "Redis"],
 		live: "https://github-stats.tashif.codes",
 		metric: "151K requests / 30 days",
-		shots: media("stats-apis").shots(6),
+		shots: media("stats-apis").cards(6),
 		video: media("stats-apis").video,
 		links: [
 			{ label: "GitHub", href: "https://github-stats.tashif.codes" },
@@ -464,7 +466,7 @@ const entries: ReelEntry[] = [
 		stack: ["React", "TanStack Router", "FastAPI", "Redis"],
 		live: "https://codetrace.xyz",
 		metric: "7 APIs",
-		shots: media("codetrace").shots(6),
+		shots: media("codetrace").cards(6),
 		video: media("codetrace").video,
 		links: [
 			{ label: "Open the dashboard", href: "https://codetrace.xyz/app?github=tashifkhan&leetcode=khan-tashif" },

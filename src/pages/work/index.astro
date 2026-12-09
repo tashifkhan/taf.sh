@@ -39,6 +39,9 @@ const groups = [
 						{item.video && <a href={`/?work=${item.group}&project=${projectSlug(item.name)}`} class="text-accent underline underline-offset-4" aria-label={`Watch ${item.name} demo`}>Watch demo</a>}
 					</div>
 				</div>
+				{item.shots.length > 0 && <ul class="relative z-1 -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2 lg:col-span-2" aria-label={`${item.name} screens`}>
+					{item.shots.map((src, k) => <li class="w-[min(78vw,26rem)] shrink-0 snap-start"><img src={src} alt={`${item.name}, screen ${k + 1} of ${item.shots.length}`} width="1200" height="750" loading="lazy" decoding="async" class="aspect-16/10 w-full rounded-xl border border-border bg-surface object-cover object-top" /></li>)}
+				</ul>}
 			</article>)}
 		</div>
 	</section>)}

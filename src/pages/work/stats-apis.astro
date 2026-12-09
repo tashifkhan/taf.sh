@@ -90,7 +90,7 @@ const figures = [
 
 			<Section id="screens" title="A playground on every API." gap="s">
 				<div class="ld-shots">
-					{item.shots.map((src, i) => <Shot src={src} alt={`Stats API playground, screen ${i + 1}`} width={1440} height={900} />)}
+					{media("stats-apis").shots(6).map((src, i) => <Shot src={src} alt={`Stats API playground, screen ${i + 1}`} width={1440} height={900} />)}
 				</div>
 			</Section>
 		</Landing>
