@@ -8,7 +8,7 @@ import { reel } from "../../components/studio/data";
 import { projectSlug } from "../../lib/seo";
 import searchConsole from "../../data/search-console.json";
 import { formatCount } from "../../data/web-presence";
-import { wrap, kicker, h2, btn, btnGhost, btnArrow } from "../../components/studio/ui";
+import { wrap, kicker, h2, btn, btnSm, btnAccent, btnGhost, btnArrow } from "../../components/studio/ui";
 const groups = [
 	{ id: "product", name: "Studio products" },
 	{ id: "team", name: "Team work" },
@@ -33,10 +33,10 @@ const groups = [
 					{item.links && <ul class="relative z-1 mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label={`${item.name} links`}>
 						{item.links.map(link => <li><a href={link.href} target="_blank" rel="noopener noreferrer" class="text-accent underline decoration-border-strong underline-offset-4 hover:decoration-accent">{link.label}</a></li>)}
 					</ul>}
-					<div class="relative z-1 mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
-						<a href={item.href} class="text-accent underline underline-offset-4">{item.href.startsWith("/") ? `Read the ${item.name} case study` : item.href.includes("github.com") ? `${item.name} source code` : `Open ${item.name}`}</a>
-						{item.live && item.live !== item.href && <a href={item.live} class="text-secondary underline underline-offset-4">Visit {new URL(item.live).hostname}</a>}
-						{item.video && <a href={`/?work=${item.group}&project=${projectSlug(item.name)}`} class="text-accent underline underline-offset-4" aria-label={`Watch ${item.name} demo`}>Watch demo</a>}
+					<div class="relative z-1 mt-6 flex flex-wrap gap-3">
+						<a href={item.href} class:list={[btn, btnSm, btnAccent]} aria-label={`${item.name} details`}>Details <span class={btnArrow} aria-hidden="true"><Arrow /></span></a>
+						{item.live && <a href={item.live} target="_blank" rel="noopener noreferrer" class:list={[btn, btnSm, btnGhost]} aria-label={`Open the ${item.name} website`}>Open website <span class={btnArrow} aria-hidden="true"><Arrow dir="up-right" /></span></a>}
+						{item.video && <button type="button" class:list={[btn, btnSm, btnGhost]} data-play-src={item.video.src} data-play-poster={item.video.poster} data-play-title={item.name} aria-label={`Play the ${item.name} video`}>Play video <span class={btnArrow} aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg></span></button>}
 					</div>
 				</div>
 				{item.shots.length > 0 && <ul class="relative z-1 -mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-1 pb-2 lg:col-span-2" aria-label={`${item.name} screens`}>
@@ -59,4 +59,41 @@ const groups = [
 		</div>
 	</section>
 	<PreviewCard />
+	<dialog class="m-auto w-[min(92vw,72rem)] overflow-hidden rounded-2xl border border-border bg-surface p-0 text-foreground backdrop:bg-black/70 backdrop:backdrop-blur-sm" aria-labelledby="play-title" data-player>
+		<div class="flex items-center justify-between gap-4 border-b border-border px-5 py-3">
+			<p id="play-title" class="font-display text-lg font-medium" data-player-title></p>
+			<form method="dialog"><button class="grid size-9 place-items-center rounded-full border border-border-strong transition-colors hover:border-accent hover:text-accent" aria-label="Close video">
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+			</button></form>
+		</div>
+		<video class="block aspect-16/10 w-full bg-black" controls playsinline preload="none" width="1280" height="800" data-player-video></video>
+	</dialog>
 </PageLayout>
+
+<script>
+	// One player for the whole list: a Play video button loads its film into
+	// the dialog, and closing it stops playback and drops the source.
+	const dialog = document.querySelector<HTMLDialogElement>("[data-player]");
+	const video = dialog?.querySelector<HTMLVideoElement>("[data-player-video]");
+	const title = dialog?.querySelector<HTMLElement>("[data-player-title]");
+	if (dialog && video && title) {
+		document.querySelectorAll<HTMLButtonElement>("[data-play-src]").forEach((button) => {
+			button.addEventListener("click", () => {
+				title.textContent = `${button.dataset.playTitle} demo`;
+				video.poster = button.dataset.playPoster ?? "";
+				video.src = button.dataset.playSrc ?? "";
+				dialog.showModal();
+				void video.play().catch(() => {});
+			});
+		});
+		dialog.addEventListener("close", () => {
+			video.pause();
+			video.removeAttribute("src");
+			video.load();
+		});
+		// A click on the backdrop lands on the dialog itself.
+		dialog.addEventListener("click", (e) => {
+			if (e.target === dialog) dialog.close();
+		});
+	}
+</script>
