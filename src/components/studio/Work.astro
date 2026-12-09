@@ -55,7 +55,7 @@ const metaById = Object.fromEntries(productMeta.map((p) => [p.id, p]));
 				</p>
 				<a href="/work" class="text-sm text-accent underline underline-offset-4">Browse all projects</a>
 				<button type="button" class:list={[btn, btnGhost]} data-reel-open data-magnetic>
-					Open full reel ({pad(reel.length)}) <span class={btnArrow} aria-hidden="true"><Arrow dir="up-right" /></span>
+					Open full reel ({pad(reel.length)}) <span class={btnArrow} aria-hidden="true"><Arrow /></span>
 				</button>
 			</div>
 		</header>
@@ -112,7 +112,7 @@ const metaById = Object.fromEntries(productMeta.map((p) => [p.id, p]));
 
 								<div class="mt-6 flex flex-wrap items-center gap-5">
 									<a href={r.href} class:list={[btn, btnGhost]}>
-										Read case study <span class={btnArrow} aria-hidden="true"><Arrow /></span>
+										Read the case study <span class={btnArrow} aria-hidden="true"><Arrow /></span>
 									</a>
 									{r.live && (
 										<a
@@ -196,7 +196,7 @@ const metaById = Object.fromEntries(productMeta.map((p) => [p.id, p]));
 										data-reel-open
 										data-reel-target={`r-${slug(r.name)}`}
 									>
-										screens <Arrow dir="up-right" />
+										see screens <Arrow />
 									</button>
 									{r.live && (
 										<a

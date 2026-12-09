@@ -67,14 +67,14 @@ const screens = [
 				<ul class="ct-apis">
 					{statsApis.map((api) => (
 						<li>
-							<a href={`/work/stats-apis/#${api.slug}`}>{api.platform}</a>
+							<a href={`/work/stats-apis#${api.slug}`}>{api.platform}</a>
 							<span>{api.endpoints.length} endpoints</span>
 						</li>
 					))}
 				</ul>
 				<p class="ct-usage">
 					{formatCount(usage.requests30d)} requests in the last 30 days, from {usage.externalSites}+ other sites.
-					<a class="ld-link" href="/work/stats-apis/">The APIs, the film and who calls them</a>
+					<a class="ld-link" href="/work/stats-apis">The APIs, the film and who calls them</a>
 				</p>
 			</Section>
 		</Landing>

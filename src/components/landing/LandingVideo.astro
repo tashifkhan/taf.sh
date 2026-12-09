@@ -22,14 +22,16 @@ interface Props {
 	label: string;
 	autoplay?: boolean;
 	controls?: boolean;
+	/** The film `#play` starts when the page has more than one. */
+	main?: boolean;
 }
 
-const { src, poster, label, autoplay = false, controls = false } = Astro.props;
+const { src, poster, label, autoplay = false, controls = false, main = false } = Astro.props;
 ---
 
 {
 	controls ? (
-		<div class="ld-player" data-ld-player data-state="idle">
+		<div class="ld-player" data-ld-player data-state="idle" data-play-main={main ? "" : undefined}>
 			<video
 				data-landing-video
 				src={src}

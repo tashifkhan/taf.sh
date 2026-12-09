@@ -3,10 +3,14 @@ import Arrow from "../Arrow.astro";
 import Logo from "../Logo.astro";
 import AsciiArt from "../AsciiArt.astro";
 import { email, sponsorUrl } from "./data";
-import { wrap, kicker, btn, btnLg, btnAccent, btnArrow, card, dot, live } from "./ui";
+import { wrap, kicker, btn, btnLg, btnAccent, btnGhost, btnArrow, card, dot, live } from "./ui";
 
-interface Props { cta?: boolean; }
-const { cta = true } = Astro.props;
+interface Props {
+	cta?: boolean;
+	/** On a project page, the CTA asks about building something like it. */
+	project?: string;
+}
+const { cta = true, project } = Astro.props;
 
 const columns = [
 	{
@@ -48,7 +52,7 @@ const external = (href: string) => (href.startsWith("http") ? { target: "_blank"
 		<!-- The last call to action: the address itself is the button. -->
 		{cta && <div class:list={[card, "grid gap-8 p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-end"]}>
 			<div>
-				<span class={kicker}>Have something to build?</span>
+				<span class={kicker}>{project ? `Want something like ${project}?` : "Have something to build?"}</span>
 				<a
 					href={`mailto:${email}`}
 					class="group mt-4 flex w-fit items-baseline gap-3 font-display text-[clamp(2.25rem,6.5vw,4.75rem)] leading-none font-semibold tracking-[-0.045em] text-foreground transition-colors hover:text-accent"
@@ -59,14 +63,20 @@ const external = (href: string) => (href.startsWith("http") ? { target: "_blank"
 				</a>
 				<p class="mt-4 max-w-md text-[0.9375rem] leading-relaxed text-secondary">
 					Replies come from me, usually within a day or two. A sentence about what
-					you're building is enough to start.
+					you're building is enough to start. You get a fixed quote or a weekly
+					rate after one call.
 				</p>
 			</div>
 			<div class="flex flex-col gap-4 lg:items-end">
 				<p class={live}><span class={dot}></span> accepting work</p>
-				<a href="/contact" class:list={[btn, btnLg, btnAccent]}>
-					Start a project <span class={btnArrow} aria-hidden="true"><Arrow /></span>
-				</a>
+				<div class="flex flex-wrap gap-3 lg:justify-end">
+					{project && <a href="/work" class:list={[btn, btnLg, btnGhost]}>
+						See all projects <span class={btnArrow} aria-hidden="true"><Arrow /></span>
+					</a>}
+					<a href="/contact" class:list={[btn, btnLg, btnAccent]}>
+						Start a project <span class={btnArrow} aria-hidden="true"><Arrow /></span>
+					</a>
+				</div>
 			</div>
 		</div>}
 
