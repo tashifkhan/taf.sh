@@ -318,8 +318,8 @@ const entries: ReelEntry[] = [
 		tags: ["product", "ai"],
 		stack: ["FastAPI", "Evals", "PostgreSQL"],
 		metric: "Beta",
-		// Invite-only, and its stack is kept off to save RAM: one public screen for now.
-		shots: media("talentsync-hr").shots(1),
+		shots: media("talentsync-hr").shots(10),
+		video: media("talentsync-hr").video,
 	},
 	{
 		id: "rah-clinic",
