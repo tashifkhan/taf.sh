@@ -275,7 +275,7 @@ type ReelEntry = {
 	/** For apps: where it runs. */
 	platforms?: string[];
 	shots: string[];
-	video?: { src: string; poster: string; label?: string; phone?: { src: string; poster: string } };
+	video?: { src: string; poster: string; label?: string; phone?: { src: string; poster: string }; cuts?: { src: string; poster: string; label: string }[] };
 	/** Source, stores, downloads and related services. */
 	links?: { label: string; href: string }[];
 };
@@ -333,7 +333,11 @@ const entries: ReelEntry[] = [
 		live: "https://rah.clinic",
 		metric: "In development",
 		shots: media("rah-clinic").shots(9),
-		video: media("rah-clinic").video,
+		video: {
+			...media("rah-clinic").video,
+			label: "Product film",
+			cuts: [{ ...media("rah-clinic").cut("walkthrough"), label: "Product demo" }],
+		},
 	},
 	{
 		id: "systematic-reasoning",
