@@ -20,6 +20,7 @@ import ThemeScript from "../components/ThemeScript.astro";
 import PageTransitions from "../components/PageTransitions.astro";
 import SettingsDock from "../components/SettingsDock.astro";
 import PostHog from "../components/PostHog.astro";
+import Quirks from "../components/Quirks.astro";
 import { socialImagePath } from "../lib/social";
 import { markdownPath } from "../lib/crawlers";
 import { canonicalPath, normalizePath, pageMetadata, structuredData } from "../lib/seo";
@@ -104,6 +105,7 @@ const schemaJson = JSON.stringify(schema).replace(/</g, "\\u003c");
 	>
 		<slot />
 		<SettingsDock />
+		<Quirks />
 		<script>
 			import { registerStudioWebmcp } from "../scripts/webmcp";
 			registerStudioWebmcp();

@@ -91,6 +91,7 @@ const external = (href: string) => (href.startsWith("http") ? { target: "_blank"
 				</p>
 				<p class="mt-4 font-mono text-xs text-muted">
 					Delhi · <span class="text-foreground tabular-nums" data-clock>--:--:--</span> IST
+					{" "}<span class="text-faint">· <span data-clock-mood>at the desk</span></span>
 				</p>
 			</div>
 			{
@@ -114,7 +115,10 @@ const external = (href: string) => (href.startsWith("http") ? { target: "_blank"
 		<AsciiArt piece="pulse-line" t={2.5} max={40} quiet class="mt-14" />
 		<div class="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-muted">
 			<span>© {new Date().getFullYear()} taf.sh · sole proprietorship of Tashif Ahmad Khan</span>
-			<a href="#top" class="transition-colors hover:text-accent">Back to top <Arrow dir="up" /></a>
+			<span class="flex items-center gap-4">
+				<img src="/cat.svg" width="28" height="28" alt="The studio cat. Click it." title="the studio cat" class="[image-rendering:pixelated] transition-transform duration-300 hover:-translate-y-1 hover:-rotate-6 motion-reduce:transition-none" data-meow />
+				<a href="#top" class="transition-colors hover:text-accent">Back to top <Arrow dir="up" /></a>
+			</span>
 		</div>
 	</div>
 
