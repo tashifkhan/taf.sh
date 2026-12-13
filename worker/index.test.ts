@@ -56,10 +56,6 @@ describe("SEO routing", () => {
 		expect(response.status).toBe(200);
 		expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
 	});
-	for (const path of ["/proposals", "/proposals/", "/proposals/Tamjeed_Khan_Proposal_Comparison.xlsx"]) test(`client deliverable stays noindexed: ${path}`, async () => {
-		const response = await worker.fetch(new Request(`https://taf.sh${path}`), environment(), ctx);
-		expect(response.headers.get("X-Robots-Tag")).toContain("noindex");
-	});
 	test("missing pages keep 404 status and noindex", async () => {
 		const response = await worker.fetch(new Request("https://taf.sh/missing/"), environment({}, 404), ctx);
 		expect(response.status).toBe(404);

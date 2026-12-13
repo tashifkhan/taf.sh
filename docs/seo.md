@@ -22,11 +22,11 @@ Run `bun run seo:images` after changing social card copy or the site's palette. 
 
 After deployment, run `bun run seo:check:live`. This fetches every public page with social crawler user agents and downloads every advertised image. It rejects images on the wrong host, missing images, wrong MIME types and invalid dimensions.
 
-The Worker sends a permanent redirect from `/products/cliniq` to `/products/rah-clinic/`. It adds noindex headers to previews, client proposal pages, proposal downloads and missing pages. Keep these paths crawlable in robots.txt so search engines can read the noindex directives.
+The Worker sends a permanent redirect from `/products/cliniq` to `/products/rah-clinic/`. It adds noindex headers to previews and missing pages. Keep these paths crawlable in robots.txt so search engines can read the noindex directives.
 
 ## LLM crawlers and readable content
 
-Every build generates `/llms.txt`, `/llms-full.txt` and a Markdown copy of each public page. The directory URL `/services/` has the alternative `/services/index.md`. The homepage uses `/index.md`. These files come from the built HTML, so page copy stays in one place. `scripts/generate-crawler-content.ts` reads the generated sitemap and refuses to export a page with a noindex meta tag. Proposals, missing pages and the old CliniQ redirect never enter the exports.
+Every build generates `/llms.txt`, `/llms-full.txt` and a Markdown copy of each public page. The directory URL `/services/` has the alternative `/services/index.md`. The homepage uses `/index.md`. These files come from the built HTML, so page copy stays in one place. `scripts/generate-crawler-content.ts` reads the generated sitemap and refuses to export a page with a noindex meta tag. Missing pages and the old CliniQ redirect never enter the exports.
 
 `scripts/crawler-markdown.ts` extracts the main content, preserves headings, facts and absolute links, and removes scripts, forms, images and decorative content. It uses the accessible label for the animated homepage headline. Each Markdown page identifies its canonical HTML source. The generated `dist/_headers` sets Markdown MIME types, canonical HTTP links and alternate discovery links. `StudioLayout.astro` also advertises the Markdown alternative and `/llms.txt` in the HTML head of public pages.
 

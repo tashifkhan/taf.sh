@@ -24,6 +24,8 @@ for (const file of files) {
 	const path = normalizePath(`/${file.slice(root.length).replace(/index\.html$/, "").replace(/^404\.html$/, "404")}`);
 	if (path === "/products/cliniq") continue;
 	const html = await readFile(file, "utf8");
+	// Astro writes a meta-refresh stub for each configured redirect, such as /work/paisa.
+	if (html.includes('http-equiv="refresh"')) continue;
 	const meta = new Map<string, string>();
 	const links: string[] = [];
 	const ids = new Set<string>();

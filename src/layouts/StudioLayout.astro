@@ -98,6 +98,24 @@ const schemaJson = JSON.stringify(schema).replace(/</g, "\\u003c");
 		<meta itemprop="image" content={ogImage} />
 		{!noindex && <script type="application/ld+json" is:inline set:html={schemaJson} />}
 		<title>{pageTitle}</title>
+		<script is:inline>
+			// Swap the tab title while the visitor is on another tab and put it
+			// back when they return. The real title stays after the line so
+			// hovering the tab still names the page. Crawlers never switch tabs,
+			// so they only ever read the real title.
+			(() => {
+				let real = null;
+				document.addEventListener("visibilitychange", () => {
+					if (document.visibilityState === "hidden") {
+						real = document.title;
+						document.title = `(｡•́︿•̀｡) come back · ${real}`;
+					} else if (real !== null) {
+						document.title = real;
+						real = null;
+					}
+				});
+			})();
+		</script>
 	</head>
 	<body
 		class="overflow-x-clip bg-background font-body text-foreground antialiased [--gutter:clamp(1.25rem,4vw,3rem)]"

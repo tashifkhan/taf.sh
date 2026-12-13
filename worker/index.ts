@@ -141,7 +141,7 @@ export default {
 		const headers = new Headers(response.headers);
 		headers.set("Permissions-Policy", "tools=self");
 
-		if (PREVIEW_HOST.test(url.hostname) || url.pathname === "/proposals" || url.pathname.startsWith("/proposals/") || response.status === 404) {
+		if (PREVIEW_HOST.test(url.hostname) || response.status === 404) {
 			headers.set("X-Robots-Tag", "noindex, follow");
 			return new Response(response.body, {
 				status: response.status,

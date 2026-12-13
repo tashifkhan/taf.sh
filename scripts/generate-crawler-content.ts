@@ -12,8 +12,7 @@ const locations = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m
 const pages: { source: URL; path: string; markdown: string }[] = [];
 const origin = "https://taf.sh";
 
-// Only sitemap pages qualify. Never export proposal pages or other noindexed
-// deliverables, even if a future sitemap configuration includes one by mistake.
+// Only sitemap pages qualify. Never export noindexed pages, even if a future sitemap configuration includes one by mistake.
 for (const sitemap of locations(sitemapIndex)) {
 	for (const location of locations(await readFile(join(root, new URL(sitemap).pathname), "utf8"))) {
 		const source = new URL(location);

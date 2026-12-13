@@ -50,7 +50,7 @@ after a deploy, `bun run seo:check:live` pretends to be every social crawler and
 
 ```text
 src/
-  pages/        home, services, about, contact, work, products, proposals
+  pages/        home, services, about, contact, work, products
   layouts/      StudioLayout is the only <head> on the site
   components/   studio sections, ProductPage, canvas effects, ascii art
   lib/          seo + social config, copied-in canvas-ui and ascii-magic

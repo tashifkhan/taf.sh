@@ -66,9 +66,9 @@ Canvas UI supplies the ambient effect on each product page body: RetroDither on 
 
 - `StudioLayout.astro` is the only `<head>` on the site (`Layout.astro` predates the studio rebuild and nothing renders it). It emits `<link rel="canonical">` and `og:url` from `Astro.url.pathname` resolved against `site`, plus `og:site_name`, `og:image` (the `icon-512.png` mark) and `twitter:card`. Both resolve against `site` so version preview URLs still point to the production page
 - The same file emits one `ProfessionalService` JSON-LD node sitewide. Its name, email and `sameAs` profiles have to match the footer, so update both together. Pages passing `noindex` skip it
-- `noindex` is a prop on `StudioLayout` and forwarded by `PageLayout`. `/proposals` sets it: that page is a client deliverable, not a landing page
-- `@astrojs/sitemap` writes `sitemap-index.xml` and filters out `/proposals`. `/robots.txt` is a static file in `public/` and points at the absolute index URL
-- `public/robots.txt` disallows nothing deliberately. Version previews serve the same file, and a `Disallow` would block the crawl that the Worker's `X-Robots-Tag: noindex` header depends on. For the same reason `/proposals` is noindexed by meta tag rather than by a rule: a blocked URL can still be listed without its content ever being read
+- `noindex` is a prop on `StudioLayout` and forwarded by `PageLayout`.
+- `@astrojs/sitemap` writes `sitemap-index.xml` and filters out `/404` and `/products/cliniq`. `/robots.txt` is a static file in `public/` and points at the absolute index URL
+- `public/robots.txt` disallows nothing deliberately. Version previews serve the same file, and a `Disallow` would block the crawl that the Worker's `X-Robots-Tag: noindex` header depends on.
 - When adding a page, the sitemap and canonical tags come for free. Only reach for `noindex` if the page should stay out of the index
 
 ## Structure

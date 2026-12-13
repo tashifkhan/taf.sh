@@ -40,7 +40,7 @@ for (const [path, metadata] of Object.entries(pageMetadata)) {
 	assert.equal(describedby, "/llms.txt");
 	assert.equal(webmcpManifest, "/.well-known/webmcp.json");
 }
-for (const path of ["proposals", "404", "products/cliniq"]) {
+for (const path of ["404", "products/cliniq"]) {
 	assert.equal(await stat(join(root, path, "index.md")).catch(() => null), null, `Exported excluded page: ${path}`);
 	assert(!guide.includes(`/${path}/`) && !full.includes(`Source: <https://taf.sh/${path}/>`));
 }
