@@ -2,12 +2,15 @@
 /**
  * The settings dock, ported from tashif.codes: theme mode, style and colour
  * combo, haptics and reduced motion in one panel pinned to the bottom-left
- * corner. It folds
- * into a round button once the page scrolls, and steps aside while the page
- * is moving.
+ * corner. It folds into a round button once the page scrolls, and steps
+ * aside while the page is moving. On phones it opens as a bottom sheet over a
+ * dimmed page, and dragging its header down closes it.
  *
  * Every choice is an attribute on <html> plus a localStorage key, restored
  * before first paint by ThemeScript.astro. This file only changes them.
+ *
+ * The script draws the style tiles and colour swatches from src/lib/skins.ts,
+ * so 13 styles and 88 colours aren't repeated in every page's HTML.
  */
 const modes = [
 	{ id: "system", label: "System" },
@@ -15,18 +18,8 @@ const modes = [
 	{ id: "dark", label: "Dark" },
 ] as const;
 
-import { SKIN_STYLES } from "../lib/skins";
-
-/*
- * The previews are the one place this file paints with literal colours: each
- * sample has to show a style that is not on, so it cannot read the live
- * tokens. They come from src/lib/skins.ts as custom properties.
- */
-const INK = "#191713";
-const sampleEdge = (edge: string) => (edge === "ink" ? `1.5px solid ${INK}` : edge === "hair" ? "1px solid rgb(0 0 0 / 0.14)" : "none");
-
-const card = "rounded-2xl border border-border bg-background/60 p-2.5";
-const cardLabel = "truncate font-mono text-[0.625rem] tracking-wide text-muted";
+const card = "flex items-center justify-between gap-2 rounded-2xl border border-border bg-background/60 px-3 py-2 max-sm:py-3";
+const cardLabel = "truncate font-mono text-[0.625rem] tracking-wide text-muted max-sm:text-xs";
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const sw =
 	"group/sw relative h-5 w-9 shrink-0 cursor-pointer rounded-full bg-border-strong transition-colors aria-checked:bg-accent aria-disabled:cursor-not-allowed aria-disabled:opacity-50";
@@ -34,20 +27,24 @@ const knob =
 	"absolute top-0.5 left-0.5 size-4 rounded-full bg-elevated shadow-sm ring-1 ring-border-strong transition-[translate] duration-300 ease-expo group-aria-checked/sw:translate-x-4";
 ---
 
+<div class="fixed inset-0 z-[9998] bg-black/45 transition-[opacity,display] transition-discrete duration-250 starting:opacity-0 sm:hidden print:hidden [&[hidden]]:opacity-0" aria-hidden="true" data-dock-scrim hidden></div>
+
 <div
-	class="group/dock fixed bottom-4 left-4 z-70 grid items-end justify-items-start transition-[opacity,translate] duration-300 ease-expo print:hidden sm:bottom-6 sm:left-6 [view-transition-name:settings-dock] [&.is-away]:pointer-events-none [&.is-away]:translate-y-4 [&.is-away]:opacity-0 max-sm:[html:has([data-toast]:not([hidden]))_&]:pointer-events-none max-sm:[html:has([data-toast]:not([hidden]))_&]:opacity-0"
+	class="group/dock fixed bottom-4 left-4 z-70 max-sm:has-[[data-dock-panel]:not([hidden])]:z-[9999] grid items-end justify-items-start transition-[opacity,translate] duration-300 ease-expo print:hidden sm:bottom-6 sm:left-6 [view-transition-name:settings-dock] [&.is-away]:pointer-events-none [&.is-away]:translate-y-4 [&.is-away]:opacity-0 max-sm:[html:has([data-toast]:not([hidden]))_&]:pointer-events-none max-sm:[html:has([data-toast]:not([hidden]))_&]:opacity-0"
 	data-settings-dock
 >
 	<div
 		id="settings-panel"
 		role="group"
 		aria-label="Appearance and motion"
-		class="[grid-area:1/1] w-[min(calc(100vw-2rem),22rem)] origin-bottom-left rounded-[1.75rem] border border-border-strong bg-elevated/85 p-2.5 shadow-[0_24px_70px_-24px_rgb(0_0_0/0.55)] backdrop-blur-xl transition-[opacity,scale,translate,display] transition-discrete duration-400 ease-expo starting:translate-y-3 starting:scale-90 starting:opacity-0 [&[hidden]]:translate-y-3 [&[hidden]]:scale-75 [&[hidden]]:opacity-0"
+		class="[grid-area:1/1] max-h-[calc(100dvh-3rem)] w-[24rem] origin-bottom-left overflow-y-auto overscroll-contain rounded-[1.75rem] border border-border-strong bg-elevated/95 p-2.5 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:max-h-[88dvh] max-sm:w-full max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-elevated max-sm:p-4 max-sm:pt-2.5 max-sm:pb-[calc(1rem+env(safe-area-inset-bottom,0px))] max-sm:starting:translate-y-full max-sm:starting:scale-100 max-sm:starting:opacity-100 max-sm:[&[hidden]]:translate-y-full max-sm:[&[hidden]]:scale-100 shadow-[0_24px_70px_-24px_rgb(0_0_0/0.55)] backdrop-blur-xl transition-[opacity,scale,translate,display] transition-discrete duration-400 ease-expo starting:translate-y-3 starting:scale-90 starting:opacity-0 [&[hidden]]:translate-y-3 [&[hidden]]:scale-75 [&[hidden]]:opacity-0"
 		data-dock-panel
 		hidden
 	>
-		<div class="flex items-center justify-between pl-1.5">
-			<span class="flex items-center gap-1.5 font-mono text-[0.625rem] tracking-wide text-muted">
+		<div class="flex flex-wrap items-center justify-between pl-1.5 max-sm:touch-none max-sm:pl-0" data-dock-handle>
+			<span class="mx-auto mb-1 block h-1 w-10 rounded-full bg-border-strong sm:hidden" aria-hidden="true"></span>
+			<span class="basis-full sm:hidden" aria-hidden="true"></span>
+			<span class="flex items-center gap-1.5 font-mono text-[0.625rem] tracking-wide text-muted max-sm:text-sm max-sm:font-medium max-sm:text-foreground">
 				<svg class="size-3" width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 					<path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"></path>
 					<path d="M12 3a9 9 0 0 1 0 18Z" fill="var(--color-accent)"></path>
@@ -57,7 +54,7 @@ const knob =
 			</span>
 			<button
 				type="button"
-				class:list={["grid size-9 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:text-foreground", focus]}
+				class:list={["grid size-9 cursor-pointer place-items-center rounded-full text-muted transition-colors hover:text-foreground max-sm:-mr-2 max-sm:size-11", focus]}
 				aria-label="Collapse appearance settings"
 				title="Collapse"
 				data-haptic="manual"
@@ -81,7 +78,7 @@ const knob =
 						data-haptic="manual"
 						data-theme-set={mode.id}
 						class:list={[
-							"flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-transparent font-mono text-[0.6875rem] text-muted transition-[color,background-color,border-color,scale] hover:text-foreground active:scale-95 aria-checked:border-accent/40 aria-checked:bg-accent-soft aria-checked:text-accent",
+							"flex h-9 max-sm:h-11 max-sm:text-xs cursor-pointer items-center justify-center gap-1.5 rounded-2xl border border-transparent font-mono text-[0.6875rem] text-muted transition-[color,background-color,border-color,scale] hover:text-foreground active:scale-95 aria-checked:border-accent/40 aria-checked:bg-accent-soft aria-checked:text-accent",
 							focus,
 						]}
 					>
@@ -108,85 +105,35 @@ const knob =
 			}
 		</div>
 
-		<div class="mt-2 rounded-[1.25rem] border border-border bg-background/60 p-2.5">
-			<p id="dock-style-label" class={cardLabel}>Style</p>
-			<div role="radiogroup" aria-labelledby="dock-style-label" class="mt-2 grid grid-cols-5 gap-1">
-				{
-					SKIN_STYLES.map((style) => (
-						<button
-							type="button"
-							role="radio"
-							aria-checked="false"
-							title={style.name}
-							data-haptic="manual"
-							data-skin-set={style.id}
-							style={`--paper:${style.colors[0].paper};--ink-accent:${style.colors[0].accent}`}
-							class:list={[
-								"group/style flex cursor-pointer flex-col items-stretch gap-1.5 rounded-xl p-1 text-center transition-colors hover:bg-foreground/5 aria-checked:bg-foreground/10",
-								focus,
-							]}
-						>
-							{/* A sample card in the style's own corners, edge and shadow. */}
-							<span class="relative block h-10 overflow-hidden rounded-lg bg-(--paper) ring-1 ring-foreground/10" aria-hidden="true">
-								<span
-									class="absolute inset-x-1.5 top-2 -bottom-1.5 block bg-white/90 px-1.5 pt-1.5"
-									style={`border-radius:${style.radius}px;border:${sampleEdge(style.edge)};box-shadow:${style.stamp ? `2px 2px 0 ${INK}` : "none"}`}
-								>
-									<span class="block h-1.5 w-6 bg-(--ink-accent)" style={`border-radius:${style.radius > 8 ? 999 : style.radius / 3}px`}></span>
-									<span class="mt-1 block h-1 w-full rounded-full bg-black/15"></span>
-								</span>
-							</span>
-							<span class="truncate font-mono text-[0.625rem] leading-none text-muted group-hover/style:text-foreground group-aria-checked/style:text-foreground">{style.name}</span>
-						</button>
-					))
-				}
+		<div class="mt-2 rounded-[1.25rem] border border-border bg-background/60 p-2.5 max-sm:mt-3 max-sm:p-3">
+			<div class="flex items-center justify-between gap-3">
+				<p id="dock-style-label" class={cardLabel}>Style</p>
+				<button
+					type="button"
+					class:list={["-my-1 h-7 cursor-pointer rounded-full px-2 font-mono text-[0.625rem] text-foreground hover:bg-foreground/5 max-sm:hidden", focus]}
+					aria-expanded="false"
+					data-haptic="manual"
+					data-dock-all
+				></button>
+				<p class="truncate font-mono text-xs text-foreground sm:hidden" data-style-name></p>
 			</div>
+			<div role="radiogroup" aria-labelledby="dock-style-label" class="mt-2 grid grid-cols-5 gap-1 max-sm:grid-cols-4 max-sm:gap-1.5" data-dock-styles></div>
+		</div>
 
-			<div class="mt-3 flex items-baseline justify-between gap-3">
+		<div class="mt-2 rounded-[1.25rem] border border-border bg-background/60 p-2.5 max-sm:p-3">
+			<div class="flex items-baseline justify-between gap-3">
 				<p id="dock-color-label" class={cardLabel}>Colour</p>
-				<p class="truncate font-mono text-[0.625rem] text-foreground" data-color-name></p>
+				<p class="truncate font-mono text-[0.625rem] text-foreground max-sm:text-xs" aria-live="polite" data-color-name></p>
 			</div>
-			{
-				SKIN_STYLES.map((style) => (
-					<div
-						role="radiogroup"
-						aria-labelledby="dock-color-label"
-						class="mt-2 flex flex-wrap items-center gap-2"
-						data-color-group={style.id}
-						hidden
-					>
-						{style.colors.map((color) => (
-							<button
-								type="button"
-								role="radio"
-								aria-checked="false"
-								aria-label={color.name}
-								title={color.name}
-								data-haptic="manual"
-								data-color-set={color.id}
-								data-color-label={color.name}
-								class:list={[
-									"size-7 cursor-pointer rounded-full p-0.5 ring-offset-2 ring-offset-elevated transition-[scale] hover:scale-110 aria-checked:ring-2 aria-checked:ring-foreground/60",
-									focus,
-								]}
-							>
-								{/* Paper on one half, accent on the other: the combo at a glance. */}
-								<span
-									class="block size-full rounded-full ring-1 ring-black/15"
-									style={`background:linear-gradient(135deg,${color.paper} 0 50%,${color.accent} 50% 100%)`}
-								></span>
-							</button>
-						))}
-					</div>
-				))
-			}
+			<div role="radiogroup" aria-label="Flavour" class="mt-2 grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-foreground/5 p-1 [&[hidden]]:hidden" data-dock-groups hidden></div>
+			<div role="radiogroup" aria-labelledby="dock-color-label" class="mt-2 flex flex-wrap items-center gap-2 p-1" data-dock-colors></div>
 		</div>
 
 		<div class="mt-2 grid grid-cols-2 gap-2">
 			<div class={card}>
 				<p class={cardLabel}>Haptics</p>
-				<div class="mt-2 flex h-7 items-center justify-between gap-2">
-					<svg class="size-3.5 shrink-0 text-muted" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+				<div class="flex items-center gap-2">
+					<svg class="size-3.5 shrink-0 text-muted max-sm:hidden" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
 						<rect x="5" y="2" width="6" height="12" rx="1.2"></rect>
 						<path d="M2.5 5.5v5M13.5 5.5v5"></path>
 					</svg>
@@ -206,9 +153,9 @@ const knob =
 			</div>
 
 			<div class={card}>
-				<p class={cardLabel}>Reduce motion</p>
-				<div class="mt-2 flex h-7 items-center justify-between gap-2">
-					<svg class="size-3.5 shrink-0 text-muted" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+				<p class={cardLabel}>Less motion</p>
+				<div class="flex items-center gap-2">
+					<svg class="size-3.5 shrink-0 text-muted max-sm:hidden" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
 						<path d="M1.5 8h3l1.5-3 2 6 1.5-3h5"></path>
 					</svg>
 					<button
@@ -252,7 +199,14 @@ const knob =
 	import { KEYS, motionReduced, setReduceMotion, systemReducesMotion } from "../scripts/prefs";
 	import { hapticsEnabled, installHaptics, setHapticsEnabled, trigger } from "../scripts/haptics";
 
-	import { SKIN_COLORS_KEY, SKIN_KEY, SKIN_STYLES, type SkinId } from "../lib/skins";
+	import { DEFAULT_SKIN, SKIN_COLORS_KEY, SKIN_CSS_KEY, SKIN_KEY, SKIN_STYLES, groupsOf, shownColor, styleOf, type Mode as Half, type SkinColor, type SkinId, type SkinStyle } from "../lib/skins";
+
+	declare global {
+		interface Window {
+			/** Lazy style id to its stylesheet, set by ThemeScript.astro. */
+			__lazySkins?: Record<string, string>;
+		}
+	}
 
 	type Mode = "system" | "light" | "dark";
 
@@ -263,6 +217,13 @@ const knob =
 	const closeBtn = dock.querySelector<HTMLButtonElement>("[data-dock-close]")!;
 	const hapticsSwitch = dock.querySelector<HTMLButtonElement>("[data-haptics-switch]")!;
 	const motionSwitch = dock.querySelector<HTMLButtonElement>("[data-motion-switch]")!;
+	const scrim = document.querySelector<HTMLElement>("[data-dock-scrim]")!;
+	const handle = dock.querySelector<HTMLElement>("[data-dock-handle]")!;
+	const stylesBox = dock.querySelector<HTMLElement>("[data-dock-styles]")!;
+	const groupsBox = dock.querySelector<HTMLElement>("[data-dock-groups]")!;
+	const colorsBox = dock.querySelector<HTMLElement>("[data-dock-colors]")!;
+	const allBtn = dock.querySelector<HTMLButtonElement>("[data-dock-all]")!;
+	const phone = matchMedia("(max-width: 639px)");
 	const prefersLight = matchMedia("(prefers-color-scheme: light)");
 	const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
 	const supportsTypes = CSS.supports("selector(:active-view-transition-type(theme))");
@@ -287,8 +248,11 @@ const knob =
 		const stored = storage.get(KEYS.theme);
 		return stored === "light" || stored === "dark" ? stored : "system";
 	};
-	const readSkin = (): SkinId => (SKIN_STYLES.some((s) => s.id === root.dataset.skin) ? (root.dataset.skin as SkinId) : "studio");
-	const styleOf = (id: SkinId) => SKIN_STYLES.find((s) => s.id === id)!;
+	const readSkin = (): SkinId => styleOf(root.dataset.skin).id;
+	const half = (): Half => {
+		const mode = readMode();
+		return mode === "system" ? (prefersLight.matches ? "light" : "dark") : mode;
+	};
 	const readColors = (): Record<string, string> => {
 		try {
 			return JSON.parse(storage.get(SKIN_COLORS_KEY) || "{}");
@@ -296,36 +260,102 @@ const knob =
 			return {};
 		}
 	};
-	/** The combo a style opens with: the visitor's last pick for it, or its first. */
+	/** The colour a style opens with: the visitor's last pick for it, or its first. */
 	const colorFor = (id: SkinId) => {
 		const saved = readColors()[id];
 		const style = styleOf(id);
 		return style.colors.some((c) => c.id === saved) ? saved : style.colors[0].id;
 	};
 
+	/* ---- drawing ---- */
+
+	const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+	/** The styles on show before the visitor asks for all of them. */
+	const FEATURED = 5;
+	let showAll = false;
+
+	const radio = (className: string, on: boolean, label: string) => {
+		const b = document.createElement("button");
+		b.type = "button";
+		b.className = `${className} ${FOCUS}`;
+		b.setAttribute("role", "radio");
+		b.setAttribute("aria-checked", String(on));
+		b.dataset.haptic = "manual";
+		b.title = label;
+		return b;
+	};
+	const block = (className: string, css: Partial<CSSStyleDeclaration> = {}) => {
+		const el = document.createElement("span");
+		el.className = className;
+		Object.assign(el.style, css);
+		return el;
+	};
+
+	/** A style as a tiny page: its paper, with a card in its own corners, edge and shadow. */
+	const tile = (style: SkinStyle, on: boolean) => {
+		const [paper, card, ink, accent, edge] = shownColor(style, colorFor(style.id), half())[half()];
+		const soft = `color-mix(in srgb, ${ink} 22%, ${card})`;
+		const edges = { ink: `1.5px solid ${edge}`, line: `1px solid ${edge}`, dash: `1.5px dashed ${soft}`, hair: `1px solid ${soft}`, none: "none" };
+		const b = radio("group/style flex min-w-0 cursor-pointer flex-col items-stretch gap-1.5 rounded-xl px-0.5 pt-0.5 pb-1.5 text-center transition-colors hover:bg-foreground/5 aria-checked:bg-foreground/10", on, style.name);
+		b.dataset.skinSet = style.id;
+		const page = block("relative block h-10 overflow-hidden rounded-lg ring-1 ring-foreground/15 group-aria-checked/style:ring-2 group-aria-checked/style:ring-accent max-sm:h-13", { backgroundColor: paper });
+		page.setAttribute("aria-hidden", "true");
+		const sheet = block("absolute inset-x-1.5 top-2 -bottom-1.5 block px-1.5 pt-1.5", { backgroundColor: card, borderRadius: `${style.radius}px`, border: edges[style.edge], boxShadow: style.stamp ? `2px 2px 0 ${edge}` : "none" });
+		sheet.append(
+			block("block h-1.5 w-6", { backgroundColor: accent, borderRadius: `${style.radius > 8 ? 999 : style.radius / 3}px` }),
+			block("mt-1 block h-1 w-full rounded-full", { backgroundColor: soft }),
+			block("mt-1 block h-1 w-2/3 rounded-full", { backgroundColor: soft }),
+		);
+		page.append(sheet);
+		const name = block("truncate font-mono text-[0.5625rem] leading-tight tracking-tighter text-muted group-hover/style:text-foreground group-aria-checked/style:text-foreground max-sm:text-[0.625rem]");
+		name.textContent = style.name;
+		b.append(page, name);
+		return b;
+	};
+
+	const swatch = (color: SkinColor, on: boolean) => {
+		const [paper, , , accent] = color[color.mode ?? half()];
+		const b = radio("size-7 cursor-pointer rounded-full p-0.5 ring-offset-2 ring-offset-elevated transition-[scale] hover:scale-110 aria-checked:ring-2 aria-checked:ring-foreground/70 max-sm:size-8", on, color.name);
+		b.dataset.colorSet = color.id;
+		b.setAttribute("aria-label", color.name);
+		// Paper on one half, accent on the other: the colour at a glance.
+		b.append(block("block size-full rounded-full ring-1 ring-foreground/20", { background: `linear-gradient(135deg, ${paper} 0 50%, ${accent} 50% 100%)` }));
+		return b;
+	};
+
+	const flavour = (color: SkinColor, on: boolean) => {
+		const b = radio("h-7 cursor-pointer truncate rounded-lg px-1 font-mono text-[0.625rem] text-muted transition-colors hover:text-foreground aria-checked:bg-elevated aria-checked:text-foreground aria-checked:shadow-sm aria-checked:ring-1 aria-checked:ring-border max-sm:h-10 max-sm:text-xs", on, color.groupName ?? color.name);
+		b.dataset.colorSet = color.id;
+		b.textContent = color.groupName ?? color.name;
+		return b;
+	};
+
+	const drawStyles = () => {
+		const skin = readSkin();
+		const style = styleOf(skin);
+		const shown = shownColor(style, colorFor(skin), half());
+		// The short row always includes the style that is on.
+		const featured = SKIN_STYLES.slice(0, FEATURED);
+		const tiles = showAll || phone.matches ? SKIN_STYLES : featured.includes(style) ? featured : [...featured.slice(0, FEATURED - 1), style];
+		// Redrawing replaces the pressed control, so put focus back on its twin.
+		const held = document.activeElement instanceof HTMLElement && panel.contains(document.activeElement) ? document.activeElement : null;
+		const box = held?.parentElement;
+		stylesBox.replaceChildren(...tiles.map((t) => tile(t, t.id === skin)));
+		const groups = groupsOf(style, shown);
+		groupsBox.hidden = groups.length === 0;
+		groupsBox.replaceChildren(...groups.map((g) => flavour(g, g.group === shown.group)));
+		colorsBox.replaceChildren(...style.colors.filter((c) => c.group === shown.group).map((c) => swatch(c, c.id === shown.id)));
+		if (held && !held.isConnected) box?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
+		dock.querySelector("[data-color-name]")!.textContent = shown.name;
+		dock.querySelector("[data-style-name]")!.textContent = style.name;
+		allBtn.textContent = showAll ? "Fewer" : `All ${SKIN_STYLES.length}`;
+		allBtn.setAttribute("aria-expanded", String(showAll));
+	};
+
 	const sync = () => {
 		const mode = readMode();
-		const skin = readSkin();
-		const color = colorFor(skin);
 		dock.querySelectorAll<HTMLElement>("[data-theme-set]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.themeSet === mode)));
-
-		// Each style tile previews the combo that style would open with.
-		dock.querySelectorAll<HTMLElement>("[data-skin-set]").forEach((tile) => {
-			const id = tile.dataset.skinSet as SkinId;
-			tile.setAttribute("aria-checked", String(id === skin));
-			const shown = styleOf(id).colors.find((c) => c.id === colorFor(id))!;
-			tile.style.setProperty("--paper", shown.paper);
-			tile.style.setProperty("--ink-accent", shown.accent);
-		});
-		dock.querySelectorAll<HTMLElement>("[data-color-group]").forEach((group) => {
-			group.hidden = group.dataset.colorGroup !== skin;
-			if (group.hidden) return;
-			group.querySelectorAll<HTMLElement>("[data-color-set]").forEach((b) => {
-				const on = b.dataset.colorSet === color;
-				b.setAttribute("aria-checked", String(on));
-				if (on) dock.querySelector("[data-color-name]")!.textContent = b.dataset.colorLabel ?? "";
-			});
-		});
+		drawStyles();
 
 		hapticsSwitch.setAttribute("aria-checked", String(hapticsEnabled()));
 
@@ -349,15 +379,42 @@ const knob =
 		sync();
 	};
 
-	/** Puts a style and its combo on <html>. Defaults set no attribute. */
+	/** Puts a style and its colour on <html>. Defaults set no attribute. */
 	const applySkin = (skin: SkinId, color = colorFor(skin)) => {
-		if (skin === "studio") delete root.dataset.skin;
+		if (skin === DEFAULT_SKIN) delete root.dataset.skin;
 		else root.dataset.skin = skin;
 		if (color === styleOf(skin).colors[0].id) delete root.dataset.color;
 		else root.dataset.color = color;
-		storage.set(SKIN_KEY, skin === "studio" ? null : skin);
+		document.querySelectorAll(`[data-skin-css]:not([data-skin-css="${skin}"])`).forEach((sheet) => sheet.remove());
+		storage.set(SKIN_KEY, skin === DEFAULT_SKIN ? null : skin);
 		storage.set(SKIN_COLORS_KEY, JSON.stringify({ ...readColors(), [skin]: color }));
 		sync();
+	};
+
+	/**
+	 * Fetches a lazy style's CSS, adds it to the page and keeps a copy for
+	 * ThemeScript.astro to restore before the next page paints. False when it
+	 * couldn't be fetched, and then the visitor stays on the style they had.
+	 */
+	const loadSkin = async (skin: SkinId): Promise<boolean> => {
+		const href = window.__lazySkins?.[skin];
+		if (!href) return true;
+		const present = document.querySelector(`[data-skin-css="${skin}"]`);
+		if (present instanceof HTMLStyleElement) return true;
+		try {
+			const response = await fetch(href, { headers: { Accept: "text/css" } });
+			if (!response.ok) return present !== null;
+			const css = await response.text();
+			storage.set(SKIN_CSS_KEY, JSON.stringify({ href, css }));
+			if (present) return true;
+			const sheet = document.createElement("style");
+			sheet.dataset.skinCss = skin;
+			sheet.textContent = css;
+			document.head.append(sheet);
+			return true;
+		} catch {
+			return present !== null;
+		}
 	};
 
 	/**
@@ -392,6 +449,9 @@ const knob =
 	const setExpanded = (next: boolean, { focus = false } = {}) => {
 		if (next === expanded) return;
 		expanded = next;
+		// The page behind the phone sheet is dimmed and stays put.
+		scrim.hidden = !next;
+		root.style.overflow = next && phone.matches ? "hidden" : "";
 		panel.hidden = !next;
 		openBtn.hidden = next;
 		openBtn.setAttribute("aria-expanded", String(next));
@@ -436,8 +496,43 @@ const knob =
 		if (event.key === "Escape" && expanded) setExpanded(false, { focus: dock.contains(document.activeElement) });
 	});
 
+	// Drag the sheet's header down to close it.
+	let dragFrom: number | null = null;
+	handle.addEventListener("pointerdown", (event) => {
+		if (!phone.matches || (event.target instanceof Element && event.target.closest("button"))) return;
+		dragFrom = event.clientY;
+		handle.setPointerCapture(event.pointerId);
+		panel.style.transition = "none";
+	});
+	handle.addEventListener("pointermove", (event) => {
+		if (dragFrom !== null) panel.style.translate = `0 ${Math.max(0, event.clientY - dragFrom)}px`;
+	});
+	const endDrag = (event: PointerEvent) => {
+		if (dragFrom === null) return;
+		const moved = event.clientY - dragFrom;
+		dragFrom = null;
+		panel.style.transition = "";
+		panel.style.translate = "";
+		if (event.type === "pointerup" && moved > 90) setExpanded(false);
+	};
+	handle.addEventListener("pointerup", endDrag);
+	handle.addEventListener("pointercancel", endDrag);
+	phone.addEventListener("change", () => {
+		setExpanded(false);
+		sync();
+	});
+
+	allBtn.addEventListener("click", () => {
+		trigger("selection");
+		showAll = !showAll;
+		drawStyles();
+	});
+
 	openBtn.addEventListener("click", () => {
 		trigger("selection");
+		// Opened by hand, it shows every style. On arrival it stays short.
+		showAll = true;
+		drawStyles();
 		setExpanded(true, { focus: true });
 	});
 
@@ -456,20 +551,28 @@ const knob =
 		});
 	});
 
-	dock.querySelectorAll<HTMLButtonElement>("[data-skin-set]").forEach((button) => {
-		button.addEventListener("click", () => {
-			trigger("selection");
-			const skin = button.dataset.skinSet as SkinId;
-			if (skin !== readSkin()) reveal(button, () => applySkin(skin));
-		});
+	stylesBox.addEventListener("click", async (event) => {
+		const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-skin-set]") : null;
+		if (!button) return;
+		trigger("selection");
+		const skin = button.dataset.skinSet as SkinId;
+		// Fetch the stylesheet first, then reveal the new look in one wipe.
+		if (skin !== readSkin() && (await loadSkin(skin))) reveal(button, () => applySkin(skin));
 	});
 
-	dock.querySelectorAll<HTMLButtonElement>("[data-color-set]").forEach((button) => {
-		button.addEventListener("click", () => {
-			trigger("selection");
-			const color = button.dataset.colorSet!;
-			const skin = readSkin();
-			if (color !== colorFor(skin)) reveal(button, () => applySkin(skin, color));
+	panel.addEventListener("click", (event) => {
+		const button = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-color-set]") : null;
+		if (!button) return;
+		trigger("selection");
+		const skin = readSkin();
+		const color = styleOf(skin).colors.find((c) => c.id === button.dataset.colorSet);
+		if (!color) return;
+		// Mocha has no light half. Picking it in light mode turns the lights off.
+		const flips = color.mode !== undefined && color.mode !== half();
+		if (color.id === colorFor(skin) && !flips) return;
+		reveal(button, () => {
+			applySkin(skin, color.id);
+			if (flips && color.mode) applyMode(color.mode);
 		});
 	});
 
@@ -491,13 +594,18 @@ const knob =
 	systemMotion.addEventListener("change", sync);
 	addEventListener("storage", (event) => {
 		if (event.key === KEYS.theme) applyMode(readMode());
-		else if (event.key === SKIN_KEY || event.key === SKIN_COLORS_KEY) applySkin(SKIN_STYLES.some((st) => st.id === storage.get(SKIN_KEY)) ? (storage.get(SKIN_KEY) as SkinId) : "studio");
+		else if (event.key === SKIN_KEY || event.key === SKIN_COLORS_KEY) {
+			const skin = styleOf(storage.get(SKIN_KEY) ?? undefined).id;
+			void loadSkin(skin).then((ok) => ok && applySkin(skin));
+		}
 		else if (event.key === KEYS.reduceMotion) root.toggleAttribute("data-reduce-motion", event.newValue === "true");
 		sync();
 	});
 
 	installHaptics();
 	sync();
+	// First page after a deploy changed the active style: keep the new copy.
+	if (document.querySelector("link[data-skin-css]")) void loadSkin(readSkin());
 	// Open on arrival near the top of the page, except on phones, where the
 	// panel would cover a third of the first screen.
 	if (scrollTop() < 96 && matchMedia("(min-width: 640px)").matches) setExpanded(true);

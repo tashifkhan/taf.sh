@@ -11,9 +11,14 @@
  * the page before the stylesheet exists. Keep the two in sync.
  *
  * The fallback only covers Studio. Another style sets `data-skin` here, before
- * paint, and its own background comes from the inlined stylesheet.
+ * paint, and its own background comes from the inlined stylesheet, or, for the
+ * styles that load on demand, from the copy of their CSS the dock keeps in
+ * localStorage. The copy is keyed by the file's hashed URL, so a deploy that
+ * changes a style falls back to a render-blocking link once and the dock
+ * stores the new one. Either way nothing paints in the wrong palette.
  */
-import { SKIN_COLOR_IDS, SKIN_COLORS_KEY, SKIN_KEY } from "../lib/skins";
+import { LAZY_SKINS } from "../lib/skin-css";
+import { SKIN_COLOR_IDS, SKIN_COLORS_KEY, SKIN_CSS_KEY, SKIN_KEY } from "../lib/skins";
 ---
 
 <!-- Canvas follows the OS before any CSS parses; the script below pins it when
@@ -36,9 +41,10 @@ import { SKIN_COLOR_IDS, SKIN_COLORS_KEY, SKIN_KEY } from "../lib/skins";
 	}
 </style>
 
-<script is:inline define:vars={{ colorIds: SKIN_COLOR_IDS, skinKey: SKIN_KEY, colorsKey: SKIN_COLORS_KEY }}>
+<script is:inline define:vars={{ colorIds: SKIN_COLOR_IDS, skinKey: SKIN_KEY, colorsKey: SKIN_COLORS_KEY, cssKey: SKIN_CSS_KEY, lazySkins: LAZY_SKINS }}>
 	(() => {
 		const root = document.documentElement;
+		window.__lazySkins = lazySkins;
 		let stored = null;
 		try {
 			stored = localStorage.getItem("taf-theme");
@@ -55,6 +61,16 @@ import { SKIN_COLOR_IDS, SKIN_COLORS_KEY, SKIN_KEY } from "../lib/skins";
 			}
 			const style = skin && colorIds[skin] ? skin : "studio";
 			if (style !== "studio") root.dataset.skin = style;
+			const href = lazySkins[style];
+			if (href) {
+				const kept = JSON.parse(localStorage.getItem(cssKey) || "null");
+				if (kept && kept.href === href) {
+					const sheet = document.createElement("style");
+					sheet.dataset.skinCss = style;
+					sheet.textContent = kept.css;
+					document.head.append(sheet);
+				} else document.write(`<link rel="stylesheet" data-skin-css="${style}" href="${href}">`);
+			}
 			if (colorIds[style].includes(colors[style])) root.dataset.color = colors[style];
 			if (localStorage.getItem("taf-reduce-motion") === "true") root.setAttribute("data-reduce-motion", "");
 		} catch {}
